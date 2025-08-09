@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>TFA Packs — v3.7.6</title>
+<meta name="theme-color" content="#0b0f13">
+<style>
+:root{--ink:#e7eef9;--muted:#9fb0cc;--ring:#1c2740;--focus:#2a7cff;--tile:#101826A6}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:linear-gradient(#7fb4ff 0%, #b9d6ff 30%, #d6e5ff 40%, #a6d5ac 41%, #4a7b3f 100%);font-family:system-ui,-apple-system,Segoe UI,Inter,Roboto,Arial;color:var(--ink)}
+#app{min-height:100vh;display:flex;flex-direction:column}
+header{padding:10px 14px 0;display:flex;align-items:center;justify-content:space-between}
+.logo{width:44px;height:44px;border-radius:12px;background:conic-gradient(from 200deg,#2a7cff,#7c4dff,#2a7cff);border:2px solid #3c4c77;box-shadow:0 10px 26px rgba(31,86,200,.35)}
+h1{margin:0;font-size:18px}.pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ring);border-radius:12px;background:rgba(10,14,22,.55)}
+.small{font-size:12px;color:#a7b7d3}#home{flex:1;display:flex;flex-direction:column;gap:14px;padding:14px}
+.stadium{flex:1;border-radius:18px;padding:16px;background:radial-gradient(1200px 400px at 50% 0%, rgba(255,255,255,.35), transparent 60%),linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.35));border:1px solid #2a3a60;display:grid;grid-template-rows:auto 1fr auto;gap:12px}
+.tiles{display:grid;gap:14px;grid-template-columns:1fr}.tile{display:flex;align-items:center;justify-content:space-between;padding:16px;border:2px solid #2b395d;border-radius:20px;background:var(--tile);box-shadow:0 12px 28px rgba(0,0,0,.35);cursor:pointer}
+.tile h2{margin:0}.tile .art{width:84px;height:54px;border-radius:12px;background:linear-gradient(135deg,#ffc44d,#ff8a3d)}
+.screen{display:none;background:linear-gradient(180deg, rgba(6,10,18,.6), rgba(6,10,18,.9));padding:14px;border-top:1px solid #203050}
+.screen.active{display:block}.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.section-title{font-size:18px;font-weight:800}
+.btn{background:#2a7cff;color:#041427;border:0;border-radius:14px;font-weight:800;padding:10px 12px;cursor:pointer;box-shadow:0 6px 18px rgba(42,124,255,.35)}.btn.secondary{background:#2f3d56;color:#d6e6ff}.btn.ghost{background:transparent;border:1px solid var(--ring);color:var(--ink)}
+.tabbar{display:flex;gap:8px;margin-bottom:8px}.tab{flex:1;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--ring);background:rgba(10,14,22,.55);cursor:pointer}.tab.active{border-color:#2a7cff;box-shadow:0 6px 18px rgba(42,124,255,.25)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.cardpack{background:rgba(10,14,22,.6);border:1px solid var(--ring);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(160deg,#141c2a,#0f1726);border:1px solid #263452;border-radius:14px;padding:10px;min-height:124px;box-shadow:0 16px 34px rgba(0,0,0,.35)}
+.card.legend{border-color:#b8931f}.card.epic{border-color:#6f2aa8}.card.rare{border-color:#2c6f2a}
+.left{display:flex;flex-direction:column;gap:4px}
+.ovr{font-size:22px;font-weight:900;background:#10192b;color:#d8e7ff;border:1px solid #2a406d;padding:2px 6px;border-radius:8px;align-self:flex-start}
+.name{font-weight:900}.meta{color:#a2b2cf;font-size:12px}.club{color:#9fb1d6;font-size:12px}
+.value{color:#cfe1ff;font-size:12px;margin-top:2px;opacity:.9}
+.face{width:84px;height:84px;border-radius:12px;flex:0 0 auto;background:linear-gradient(135deg,#3a4a7a,#1d2342);display:flex;align-items:center;justify-content:center;font-weight:900;color:#cfe1ff;border:1px solid #2a406d}
+.sell{position:absolute;right:10px;bottom:10px}
+#reveal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:90}#reveal.show{display:flex}#flash{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .28s ease}
+#revealCardWrap{position:relative;max-width:1100px;width:92vw;background:rgba(10,14,22,.82);border:1px solid #2a3a60;border-radius:16px;padding:14px;box-shadow:0 40px 100px rgba(0,0,0,.6)}#reel{display:grid;grid-template-columns:repeat(auto-fit, minmax(250px,1fr));gap:12px}
+.revealTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+nav.bottom{position:sticky;bottom:0;left:0;right:0;display:flex;justify-content:space-around;gap:4px;padding:10px 10px 14px;background:linear-gradient(180deg, transparent, rgba(0,0,0,.55))}
+.navbtn{flex:1;text-align:center;color:#b9c7e6;font-size:11px;padding:8px;border-radius:12px;border:1px solid #1b2843;background:rgba(10,14,22,.6)}.navbtn.active{color:#e7f0ff;border-color:#2a7cff;box-shadow:0 6px 18px rgba(42,124,255,.25)}
+.flash-gold{background:radial-gradient(800px 400px at 50% 0%, rgba(255,210,87,.55), transparent 60%), linear-gradient(180deg, rgba(255,210,87,.35), rgba(255,210,87,.0))}
+.flash-icon{background:radial-gradient(800px 400px at 50% 0%, rgba(247,243,232,.7), transparent 60%), linear-gradient(180deg, rgba(247,243,232,.35), rgba(247,243,232,.0))}
+.flash-hero{background:radial-gradient(800px 400px at 50% 0%, rgba(155,28,49,.55), transparent 60%), linear-gradient(180deg, rgba(155,28,49,.35), rgba(155,28,49,.0))}
+.flash-silver{background:radial-gradient(800px 400px at 50% 0%, rgba(185,199,214,.55), transparent 60%), linear-gradient(180deg, rgba(185,199,214,.35), rgba(185,199,214,.0))}
+.flash-bronze{background:radial-gradient(800px 400px at 50% 0%, rgba(122,79,43,.55), transparent 60%), linear-gradient(180deg, rgba(122,79,43,.35), rgba(122,79,43,.0))}
+select, textarea, input[type=text]{width:100%; padding:10px; border-radius:10px; border:1px solid var(--ring); background:rgba(10,14,22,.55); color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div style="display:flex;gap:10px;align-items:center"><div class="logo"></div><div><h1>TFA Packs</h1><div class="small">v3.7.6 • multi‑league + add‑your‑own</div></div></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="pill">🪙 <b id="coins">10,000</b></div>
+      <button class="pill" id="giftBtn">🎁 Daily 100k</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <div class="stadium">
+      <div class="tiles">
+        <button class="tile" data-go="store"><h2>Store</h2><div class="art"></div></button>
+        <button class="tile" data-go="sbc"><h2>SBC</h2><div class="art"></div></button>
+        <button class="tile" data-go="club"><h2>My Club</h2><div class="art"></div></button>
+        <button class="tile" data-go="info"><h2>Info</h2><div class="art"></div></button>
+      </div>
+      <div class="small">You can now add new leagues yourself. Rosters persist and can be exported/imported.</div>
+    </div>
+  </main>
+
+  <section id="store" class="screen">
+    <div class="section-header">
+      <div class="section-title">Store</div>
+      <label class="pill small">Cinematic <input id="cin" type="checkbox" checked></label>
+    </div>
+    <div class="tabbar">
+      <div class="tab active" data-storetab="shop">Store Packs</div>
+      <div class="tab" data-storetab="mypacks">My Packs <span class="pill" id="mypacksCount">0</span></div>
+    </div>
+    <div id="shopPanel"><div class="grid" id="packGrid"></div></div>
+    <div id="mypacksPanel" style="display:none"><div class="grid" id="myPackGrid"></div></div>
+  </section>
+
+  <section id="club" class="screen">
+    <div class="section-header"><div class="section-title">My Club</div><div class="small">Tap <b>Quick Sell</b> or long‑press any card.</div></div>
+    <div class="gridcards" id="clubGrid"></div>
+  </section>
+
+  <section id="sbc" class="screen">
+    <div class="section-header"><div class="section-title">SBC Challenges</div></div>
+    <div class="grid" id="sbcGrid"></div>
+  </section>
+
+  <section id="info" class="screen">
+    <div class="section-header"><div class="section-title">Info, Rosters & Economy</div></div>
+    <div class="grid">
+      <div class="cardpack">
+        <h3>Add more players</h3>
+        <div class="small">Choose a league or create your own. Optional: add <code>"value"</code> to any player to override quick‑sell.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+          <select id="leagueSelect" class="pill"></select>
+          <input id="newLeagueName" type="text" placeholder="New league name (e.g., LaLiga EA SPORTS)">
+          <button class="btn secondary" id="addLeagueBtn">Add League</button>
+          <button class="btn secondary" id="downloadTemplate">Template</button>
+          <button class="btn secondary" id="exportAllBtn">Export all rosters</button>
+          <button class="btn secondary" id="importAllBtn">Import rosters</button>
+        </div>
+        <textarea id="leagueInput" rows="6" placeholder='[{"name":"Player","ovr":85,"pos":"ST","club":"Club","league":"LaLiga","nation":"Country","value":6500}]'></textarea>
+        <div style="margin-top:8px"><button class="btn" id="importLeagueBtn">Import to League</button></div>
+      </div>
+      <div class="cardpack">
+        <h3>Economy tuning</h3>
+        <div class="small">Scale all quick‑sell values (applies after table/override).</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+          <input id="econ" type="range" min="0.2" max="1.5" step="0.05" style="width:220px">
+          <span class="pill small">× <b id="econVal">1.00</b></span>
+          <button class="btn secondary" id="econReset">Reset</button>
+        </div>
+      </div>
+      <div class="cardpack">
+        <h3>Save management</h3>
+        <div class="small">Export/Import your progress.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn secondary" id="exportBtn">Export Save</button>
+          <button class="btn secondary" id="importBtn">Import Save</button>
+          <button class="btn secondary" id="resetBtn">Hard Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="bottom">
+    <button class="navbtn active" data-go="home">Home</button>
+    <button class="navbtn" data-go="store">Store</button>
+    <button class="navbtn" data-go="club">Club</button>
+    <button class="navbtn" data-go="sbc">SBC</button>
+    <button class="navbtn" data-go="info">Info</button>
+  </nav>
+</div>
+
+<div id="reveal">
+  <div id="flash"></div>
+  <div id="revealCardWrap">
+    <div class="revealTop"><div class="small" id="revealTitle">Pack Results</div><button class="btn secondary" id="revealSkip">Close (E)</button></div>
+    <div id="reel"></div>
+  </div>
+</div>
+
+<script>
+/* ===== Persistence ===== */
+const SAVE_KEY='tfa_376';
+const ROSTER_KEY='tfa_rosters';
+let state={coins:10000,club:[],lastGift:0,myPacks:[],cinematic:true,econ:1.0};
+try{state=Object.assign(state, JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch{}
+const $=id=>document.getElementById(id); const money=n=>Number(n).toLocaleString();
+function save(){localStorage.setItem(SAVE_KEY, JSON.stringify(state))}
+$('coins').textContent=money(state.coins);
+
+/* ===== Default leagues (light seeds) ===== */
+const DEFAULT_LEAGUES={
+  "Premier League":[
+    {name:'Erling Haaland',ovr:91,pos:'ST',club:'Man City',league:'Premier League',nation:'Norway'},
+    {name:'Mohamed Salah',ovr:90,pos:'RW',club:'Liverpool',league:'Premier League',nation:'Egypt'},
+    {name:'Kevin De Bruyne',ovr:91,pos:'CM',club:'Man City',league:'Premier League',nation:'Belgium'},
+    {name:'Bukayo Saka',ovr:86,pos:'RW',club:'Arsenal',league:'Premier League',nation:'England'}
+  ],
+  "LaLiga EA SPORTS":[],
+  "Bundesliga":[],
+  "Serie A TIM":[],
+  "Ligue 1 Uber Eats":[],
+  "EFL Championship":[],
+  "Saudi Pro League":[],
+  "MLS":[],
+  "Icons":[
+    {name:'Pelé',ovr:98,pos:'CF',club:'Icons',league:'Icons',nation:'Brazil',tier:'icon',value:250000}
+  ],
+  "Heroes":[
+    {name:'Yaya Touré',ovr:91,pos:'CM',club:'Heroes',league:'Heroes',nation:'Ivory Coast',tier:'hero',value:30000}
+  ]
+};
+/* load persisted rosters or defaults */
+let LEAGUES;
+try{
+  const saved = JSON.parse(localStorage.getItem(ROSTER_KEY)||'{}');
+  LEAGUES = Object.assign({}, DEFAULT_LEAGUES, saved);
+}catch{ LEAGUES = JSON.parse(JSON.stringify(DEFAULT_LEAGUES)); }
+function saveRosters(){ localStorage.setItem(ROSTER_KEY, JSON.stringify(LEAGUES)); }
+
+function allPlayers(){const a=[];Object.values(LEAGUES).forEach(list=>list.forEach(p=>a.push({...p})));return a;}
+function playersByTier(t){const out=[];Object.entries(LEAGUES).forEach(([lg,list])=>list.forEach(p=>{const tier=p.tier||(lg==='Icons'?'icon':lg==='Heroes'?'hero':null);if(!t||tier===t)out.push({...p,tier})}));return out;}
+
+/* ===== Packs (caps & sizes) ===== */
+const PACKS=[
+  {key:'bronze', title:'Bronze (5)', price:500,   minOVR:55, maxOVR:64, cards:5, split:{rare:1, common:4}, source:'all'},
+  {key:'silver', title:'Silver (5)', price:2500,  minOVR:65, maxOVR:74, cards:5, split:{rare:2, common:3}, source:'all'},
+  {key:'gold',   title:'Gold (5)',   price:6500,  minOVR:75, maxOVR:83, cards:5, split:{rare:2, common:3}, source:'all'},
+  {key:'prem_gold', title:'Premium Gold (5)', price:9000, minOVR:76, maxOVR:83, cards:5, split:{rare:3, common:2}, source:'all'},
+  {key:'rare_mega', title:'Rare Mega (5)', price:32000, minOVR:80, cards:5, split:{rare:4, common:1}, source:'all'},
+  {key:'ultimate', title:'Ultimate (3)', price:110000, minOVR:84, cards:3, split:{rare:3, common:0}, source:'all'},
+  {key:'hero', title:'Hero (3)', price:280000, minOVR:85, cards:3, split:{rare:3, common:0}, source:'hero'},
+  {key:'icon', title:'Icon (3)', price:450000, minOVR:88, cards:3, split:{rare:3, common:0}, source:'icon'}
+];
+
+/* ===== Fixed quick-sell table ===== */
+const quickSellValues = {
+  50:100,51:100,52:100,53:100,54:100,55:100,56:100,57:100,58:100,59:100,
+  60:100,61:100,62:100,63:100,64:100,
+  65:200,66:200,67:200,68:200,69:200,70:200,71:200,72:200,73:200,74:200,
+  75:350,76:350,77:350,78:350,79:350,
+  80:750,81:750,82:750,
+  83:2000,84:2000,
+  85:2500,
+  86:3000,
+  87:5000,
+  88:8000,
+  89:12000,
+  90:18000,
+  91:25000,
+  92:30000,
+  93:50000,
+  94:75000,
+  95:90000,
+  96:100000,
+  97:200000,
+  98:250000
+};
+function tableValueForOVR(ovr){
+  ovr = Math.floor(ovr);
+  while(ovr>=50){
+    if(quickSellValues[ovr]!=null) return quickSellValues[ovr];
+    ovr--;
+  }
+  return 100;
+}
+function sellValue(c){
+  const base = (typeof c.value==='number' && c.value>=0) ? c.value : tableValueForOVR(c.ovr);
+  return Math.floor(base * (state.econ||1.0));
+}
+
+/* ===== UI helpers ===== */
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function toast(msg){ const d=document.createElement('div'); d.className='pill'; d.style.position='fixed'; d.style.left='50%'; d.style.bottom='86px'; d.style.transform='translateX(-50%)'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>{ d.style.transition='all .25s'; d.style.opacity='0'; d.style.transform='translateX(-50%) translateY(10px)'; },1200); setTimeout(()=>d.remove(),1600); }
+function pulseCoins(){ const el=$('coins'); el.style.transition='transform .12s'; el.style.transform='scale(1.15)'; setTimeout(()=>el.style.transform='none',130); }
+
+/* ===== Navigation ===== */
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+function go(id){
+  document.querySelectorAll('.navbtn').forEach(n=>n.classList.toggle('active', n.dataset.go===id));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('home').style.display = id==='home' ? 'block' : 'none';
+  if(id!=='home') $(id).classList.add('active');
+  if(id==='store') renderStore();
+  if(id==='club') renderClub();
+  if(id==='sbc') renderSBCs();
+}
+/* Store tabs */
+document.querySelectorAll('[data-storetab]').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.storetab)));
+function switchTab(tab){
+  document.querySelectorAll('[data-storetab]').forEach(x=>x.classList.toggle('active', x.dataset.storetab===tab));
+  $('shopPanel').style.display = tab==='shop' ? 'block' : 'none';
+  $('mypacksPanel').style.display = tab==='mypacks' ? 'block' : 'none';
+  if(tab==='shop') renderShop(); else renderMyPacks();
+}
+
+/* ===== Daily gift ===== */
+$('giftBtn').onclick=()=>{
+  const now=Date.now(), cd=20*60*60*1000;
+  if(state.lastGift && now < state.lastGift+cd) return toast('Come back later for daily gift');
+  state.lastGift=now; state.coins += 100000; $('coins').textContent = money(state.coins); save(); toast('+100,000 coins');
+};
+
+/* ===== Store render ===== */
+function renderStore(){ switchTab('shop'); }
+function renderShop(){
+  const grid=$('packGrid'); grid.innerHTML='';
+  PACKS.forEach(cfg=>{
+    const el=document.createElement('div'); el.className='cardpack';
+    const cap = cfg.maxOVR? ` • max ${cfg.maxOVR}` : '';
+    el.innerHTML=`<h3>${cfg.title}</h3>
+      <div class="small">min ${cfg.minOVR}${cap} • ${cfg.cards} cards (${cfg.split.rare} rare)</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+        <div class="pill">🪙 <b>${money(cfg.price)}</b></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn buy">Buy</button>
+          <button class="btn ghost odds">Odds</button>
+        </div>
+      </div>`;
+    el.querySelector('.buy').onclick=()=>buyPack(cfg);
+    el.querySelector('.odds').onclick=()=>alert(`${cfg.title}\n• ${cfg.cards} cards (${cfg.split.rare} rare)\n• Min OVR ${cfg.minOVR}${cfg.maxOVR?` / Max ${cfg.maxOVR}`:''}\n• Profit possible, not guaranteed`);
+    grid.appendChild(el);
+  });
+}
+function renderMyPacks(){
+  $('mypacksCount').textContent = state.myPacks.length;
+  const grid=$('myPackGrid'); grid.innerHTML='';
+  if(!state.myPacks.length){
+    const empty=document.createElement('div'); empty.className='cardpack'; empty.innerHTML='<h3>No saved packs</h3><div class="small">Complete an SBC to earn reward packs here.</div>'; grid.appendChild(empty); return;
+  }
+  state.myPacks.forEach((key,i)=>{
+    const cfg = PACKS.find(p=>p.key===key) || {title:key};
+    const el=document.createElement('div'); el.className='cardpack';
+    el.innerHTML=`<h3>${cfg.title}</h3><div class="small">Unopened</div><div style="text-align:right"><button class="btn open">Open</button></div>`;
+    el.querySelector('.open').onclick=()=>openPack(cfg, true, i);
+    grid.appendChild(el);
+  });
+}
+/* Buy/Open */
+$('cin').onchange=e=>{ state.cinematic = e.target.checked; save(); };
+function buyPack(cfg){
+  if(state.coins < cfg.price){ pulseCoins(); return; }
+  state.coins -= cfg.price; $('coins').textContent = money(state.coins); save(); openPack(cfg,false);
+}
+function openPack(cfg, fromQueue=false, qIndex=null){
+  let pool;
+  switch(cfg.source){
+    case 'icon': pool=playersByTier('icon'); break;
+    case 'hero': pool=playersByTier('hero'); break;
+    default: pool = allPlayers();
+  }
+  pool = pool.filter(p=> p.ovr >= cfg.minOVR && (cfg.maxOVR? p.ovr <= cfg.maxOVR : true));
+  if(!pool.length){ alert('No eligible players. Import more in Info.'); return; }
+
+  const res=[];
+  for(let i=0;i<cfg.split.rare;i++) res.push(pick(pool, true, cfg));
+  for(let i=0;i<cfg.split.common;i++) res.push(pick(pool, false, cfg));
+
+  revealResults(cfg, res);
+  if(fromQueue && qIndex!=null){ state.myPacks.splice(qIndex,1); save(); renderMyPacks(); }
+}
+function pick(pool, rare, cfg){
+  const sorted=pool.slice().sort((a,b)=>a.ovr-b.ovr);
+  const cut = Math.max(8, Math.floor(sorted.length*0.35));
+  const segment = rare ? sorted.slice(-cut) : sorted.slice(0, Math.max(8, Math.floor(sorted.length*0.65)));
+  return {...segment[Math.floor(Math.random()*segment.length)]};
+}
+
+/* ===== Reveal ===== */
+function revealResults(cfg, cards){
+  cards.forEach(c=>state.club.push(c)); save();
+  const best = cards.slice().sort((a,b)=> (a.tier==='icon'?999:a.ovr) < (b.tier==='icon'?999:b.ovr) ? 1 : -1)[0];
+  const flash=$('flash'), rev=$('reveal'), reel=$('reel');
+  reel.innerHTML=''; $('revealTitle').textContent = cfg.title;
+
+  if(state.cinematic){
+    flash.className = (best.tier==='icon') ? 'flash-icon'
+                   : (best.tier==='hero') ? 'flash-hero'
+                   : (best.ovr>=84) ? 'flash-gold'
+                   : (best.ovr>=75) ? 'flash-silver' : 'flash-bronze';
+    flash.style.opacity='1'; setTimeout(()=>flash.style.opacity='0',260);
+  }
+
+  cards.forEach(c=>reel.appendChild(renderCard(c,true)));
+  rev.classList.add('show');
+  const close=()=>{ rev.classList.remove('show'); renderClub(); };
+  $('revealSkip').onclick=close; rev.onclick=e=>{ if(e.target===rev) close(); };
+  document.onkeydown=(e)=>{ if(e.key.toLowerCase()==='e') close(); };
+}
+
+/* ===== Cards / Club ===== */
+function renderCard(c, withSellBtn=false){
+  const el=document.createElement('div');
+  el.className='card '+(c.tier==='icon'?'legend':(c.tier==='hero'?'epic':(c.ovr>=76?'rare':'common')));
+  const qs = sellValue(c);
+  el.innerHTML=`<div class="left">
+      <div class="ovr">${c.ovr}</div>
+      <div class="name">${c.name}</div>
+      <div class="meta">${c.pos} • ${c.nation||''}</div>
+      <div class="club">🏟 ${c.club||''} • ${c.league||''}</div>
+      <div class="value">QS: ${money(qs)} coins</div>
+    </div>
+    <div class="face">${initials(c.name)}</div>`;
+  const b=document.createElement('button'); b.className='btn secondary sell'; b.textContent='Quick Sell';
+  b.onclick=()=>quickSell(c, el);
+  el.appendChild(b);
+  // long press
+  let t=null; el.addEventListener('touchstart',()=>{ t=setTimeout(()=>quickSell(c,el,true),650); }, {passive:true});
+  ['touchend','touchcancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(t)));
+  el.oncontextmenu=(e)=>{ e.preventDefault(); quickSell(c,el); };
+  return el;
+}
+function quickSell(c, el, silent=false){
+  const val = sellValue(c);
+  if(!silent && !confirm(`Quick sell ${c.name} for ${money(val)} coins?`)) return;
+  const i=state.club.indexOf(c); if(i>=0) state.club.splice(i,1);
+  state.coins += val; $('coins').textContent = money(state.coins); save();
+  el.remove(); toast(`Sold ${c.name} +${money(val)}`);
+}
+
+/* ===== Club render ===== */
+function renderClub(){
+  const grid=$('clubGrid'); grid.innerHTML='';
+  state.club.slice().sort((a,b)=>b.ovr-a.ovr).forEach(p=>grid.appendChild(renderCard(p,false)));
+}
+
+/* ===== SBCs ===== */
+const SBCS=[
+  {key:'ovr80x11', title:'11 × 80+ Rated', minOvr:80, count:11, reward:'prem_gold'},
+  {key:'ovr85x11', title:'11 × 85+ Rated', minOvr:85, count:11, reward:'rare_mega'},
+  {key:'ovr88x11', title:'11 × 88+ Rated', minOvr:88, count:11, reward:'icon'}
+];
+function renderSBCs(){
+  const grid=$('sbcGrid'); grid.innerHTML='';
+  SBCS.forEach(def=>{
+    const el=document.createElement('div'); el.className='card';
+    el.innerHTML=`<div class="left"><div class="name">${def.title}</div><div class="meta">${def.count} players • Reward: ${(PACKS.find(p=>p.key===def.reward)||{}).title||def.reward}</div></div><div class="face">${def.minOvr}+</div><button class="btn sell" style="position:absolute;right:10px;top:10px">Auto-fill & Submit</button>`;
+    el.querySelector('button').onclick=()=>completeSBC(def);
+    grid.appendChild(el);
+  });
+}
+function completeSBC(def){
+  const cand=state.club.filter(c=>c.ovr>=def.minOvr).slice(0,def.count);
+  if(cand.length<def.count) return toast('Not enough players');
+  cand.forEach(c=>{ const i=state.club.indexOf(c); if(i>=0) state.club.splice(i,1); });
+  state.myPacks.push(def.reward); save(); toast('SBC complete! Reward added to My Packs'); renderMyPacks(); renderClub(); go('store'); switchTab('mypacks');
+}
+
+/* ===== Import / Export & Economy ===== */
+const leagueSelectEl=$('leagueSelect');
+function refreshLeagueSelect(selected){
+  leagueSelectEl.innerHTML='';
+  Object.keys(LEAGUES).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;leagueSelectEl.appendChild(o)});
+  if(selected && LEAGUES[selected]) leagueSelectEl.value=selected;
+}
+refreshLeagueSelect();
+
+$('addLeagueBtn').onclick=()=>{
+  const name = $('newLeagueName').value.trim();
+  if(!name) return toast('Type a league name');
+  if(LEAGUES[name]) return toast('League already exists');
+  LEAGUES[name]=[]; saveRosters(); refreshLeagueSelect(name); $('newLeagueName').value=''; toast('League added');
+};
+
+$('downloadTemplate').onclick=()=>{const tmpl=JSON.stringify([{name:"Player",ovr:88,pos:"ST",club:"Club",league:leagueSelectEl.value,nation:"Country",value:5000}],null,2);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tmpl],{type:'application/json'}));a.download='league_template.json';a.click()}
+$('exportAllBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(LEAGUES,null,2)],{type:'application/json'}));a.download='tfa_all_rosters.json';a.click()}
+$('importAllBtn').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const obj=JSON.parse(fr.result);if(typeof obj!=='object') throw 0; LEAGUES=obj; saveRosters(); refreshLeagueSelect(); toast('Rosters imported')}catch{toast('Invalid file')}};fr.readAsText(f)};inp.click()}
+
+$('importLeagueBtn').onclick=()=>{
+  const lg=leagueSelectEl.value;
+  try{
+    const arr=JSON.parse($('leagueInput').value||'[]');
+    if(!Array.isArray(arr)||!arr.length) return toast('Paste a JSON array');
+    LEAGUES[lg]=arr.map(p=>({...p}));
+    saveRosters();
+    refreshLeagueSelect(lg);
+    toast(`Imported ${arr.length} to ${lg}`);
+  }catch{ toast('Invalid JSON'); }
+};
+
+$('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='tfa_save.json';a.click()}
+$('importBtn').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{state=JSON.parse(fr.result);save();$('coins').textContent=money(state.coins);renderClub();renderMyPacks();toast('Save imported')}catch{toast('Invalid file')}};fr.readAsText(f)};inp.click()}
+$('resetBtn').onclick=()=>{if(confirm('Reset everything?')){state={coins:10000,club:[],lastGift:0,myPacks:[],cinematic:true,econ:1.0};save();$('coins').textContent=money(state.coins);renderClub();renderMyPacks();toast('Reset done')}}
+$('econ').value = state.econ || 1.0; $('econVal').textContent = (state.econ||1.0).toFixed(2);
+$('econ').oninput = e=>{ state.econ = Number(e.target.value); $('econVal').textContent = state.econ.toFixed(2); save(); };
+$('econReset').onclick=()=>{ state.econ=1.0; $('econ').value=1.0; $('econVal').textContent='1.00'; save(); };
+
+/* Init */
+saveRosters();
+renderStore(); go('home');
+</script>
+</body>
+</html>
